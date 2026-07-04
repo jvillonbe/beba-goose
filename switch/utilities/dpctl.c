@@ -54,27 +54,27 @@
 #include "oflib-exp/ofl-exp-beba.h"
 #include "oflib/oxm-match.h"
 
-#include "command-line.h"
-#include "compiler.h"
-#include "dpif.h"
+#include "lib/command-line.h"
+#include "lib/compiler.h"
+#include "lib/dpif.h"
 #include "openflow/nicira-ext.h"
 #include "openflow/openflow-ext.h"
 #include "openflow/beba-ext.h"
-#include "ofpbuf.h"
+#include "lib/ofpbuf.h"
 #include "openflow/openflow.h"
-#include "packets.h"
-#include "random.h"
-#include "socket-util.h"
-#include "timeval.h"
-#include "util.h"
-#include "vconn-ssl.h"
-#include "vconn.h"
-#include "ipv6_util.h"
+#include "lib/packets.h"
+#include "lib/random.h"
+#include "lib/socket-util.h"
+#include "lib/timeval.h"
+#include "lib/util.h"
+#include "lib/vconn-ssl.h"
+#include "lib/vconn.h"
+#include "lib/ipv6_util.h"
 
-#include "ofpstat.h"
+#include "lib/ofpstat.h"
 #include "openflow/private-ext.h"
 
-#include "vlog.h"
+#include "lib/vlog.h"
 
 #define LOG_MODULE VLM_dpctl
 
@@ -1749,6 +1749,27 @@ parse_match(char *str, struct ofl_match_header **match)
             else ofl_structs_match_put16(m, OXM_OF_IPV6_EXTHDR, ext_hdr);
             continue;
         }
+	if (strncmp(token, MATCH_GOOSE_APPID KEY_VAL, strlen(MATCH_GOOSE_APPID KEY_VAL)) == 0) {
+            uint16_t goose_appid;
+            if (parse16(token + strlen(MATCH_GOOSE_APPID KEY_VAL), NULL, 0, 0xffff, &goose_appid)) {
+                    ofp_fatal(0, "Error parsing appid: %s.", token);
+            }
+            else
+                ofl_structs_match_put16(m, OXM_OF_GOOSE_APPID, goose_appid);
+            continue;
+        }
+	if (strncmp(token, MATCH_GOOSE_LENGTH KEY_VAL, strlen(MATCH_GOOSE_LENGTH KEY_VAL)) == 0) {
+            uint16_t goose_length;
+            if (parse16(token + strlen(MATCH_GOOSE_LENGTH KEY_VAL), NULL, 0, 0xffff, &goose_length)) {
+                    ofp_fatal(0, "Error parsing length: %s.", token);
+            }
+            else
+                ofl_structs_match_put16(m, OXM_OF_GOOSE_LENGTH, goose_length);
+            continue;
+        }
+
+
+
         ofp_fatal(0, "Error parsing match arg: %s.", token);
     }
 
@@ -2071,6 +2092,32 @@ parse_set_field(char *token, struct ofl_action_set_field *act)
         }
         return 0;
     }
+    if (strncmp(token, MATCH_GOOSE_APPID KEY_VAL2, strlen(MATCH_GOOSE_APPID KEY_VAL2)) == 0) {
+         uint16_t *goose_appid = xmalloc(2);
+         if (parse16(token + strlen(MATCH_GOOSE_APPID KEY_VAL2), NULL, 0, 0xffff, goose_appid)) {
+             ofp_fatal(0, "Error parsing appid id: %s.", token);
+         }
+         else {
+                 act->field = (struct ofl_match_tlv*) malloc(sizeof(struct ofl_match_tlv));
+                 act->field->header = OXM_OF_GOOSE_APPID;
+                 act->field->value = (uint8_t*) goose_appid;
+         }
+         return 0;
+    	 }
+    if (strncmp(token, MATCH_GOOSE_LENGTH KEY_VAL2, strlen(MATCH_GOOSE_LENGTH KEY_VAL2)) == 0) {
+          uint16_t *goose_length = xmalloc(2);
+          if (parse16(token + strlen(MATCH_GOOSE_LENGTH KEY_VAL2), NULL, 0, 0xffff, goose_length)) {
+              ofp_fatal(0, "Error parsing length id: %s.", token);
+          }
+          else {
+                  act->field = (struct ofl_match_tlv*) malloc(sizeof(struct ofl_match_tlv));
+                  act->field->header = OXM_OF_GOOSE_LENGTH;
+                  act->field->value = (uint8_t*) goose_length;
+          }
+          return 0;
+          }
+
+
     ofp_fatal(0, "Error parsing set_field arg: %s.", token);
 }
 
@@ -3056,6 +3103,8 @@ struct oxm_str_mapping oxm_str_map[] =
     { .name=MATCH_PBB_ISID, .oxm_id=OXM_OF_PBB_ISID },
     { .name=MATCH_TUNNEL_ID, .oxm_id=OXM_OF_TUNNEL_ID },
     { .name=MATCH_EXT_HDR, .oxm_id=OXM_OF_IPV6_EXTHDR },
+    { .name=MATCH_GOOSE_APPID, .oxm_id=OXM_OF_GOOSE_APPID },
+    { .name=MATCH_GOOSE_LENGTH, .oxm_id=OXM_OF_GOOSE_LENGTH },
   };
 
 static void

@@ -46,7 +46,7 @@
 #include "openflow/openflow-ext.h"
 #include "openflow/nicira-ext.h"
 #include "openflow/beba-ext.h"
-#include "vlog.h"
+#include "lib/vlog.h"
 #include "pipeline.h"
 #include <sys/time.h>
 #include "lib/hash.h"
@@ -137,34 +137,6 @@ dp_exp_action(struct packet *pkt, struct ofl_action_experimenter *act) {
                     else{
                         VLOG_DBG_RL(LOG_MODULE, &rl, "WRITE CONTEXT TO FIELD at stage %u: stage not stateful", pkt->table_id);
                     }
-                    break;
-                }
-                case (OFPAT_EXP_ENCAPSULATE_GTP): {
-                    packet_handle_std_validate(&pkt->handle_std);
-                    struct ofl_exp_action_encapsulate_gtp *act = (struct ofl_exp_action_encapsulate_gtp *) action;
-
-                    // TODO: error handling
-
-                    state_table_encapsulate_gtp(act, pkt);
-                    break;
-                }
-                case (OFPAT_EXP_DECAPSULATE_GTP): {
-                    packet_handle_std_validate(&pkt->handle_std);
-                    struct ofl_exp_action_decapsulate_gtp *act = (struct ofl_exp_action_decapsulate_gtp *) action;
-
-                    // TODO: error handling
-
-                    state_table_decapsulate_gtp(act, pkt);
-                    break;
-                }
-                case (OFPAT_EXP_SOFT_DECAPSULATE_GTP): {
-                    packet_handle_std_validate(&pkt->handle_std);
-                    struct ofl_exp_action_soft_decapsulate_gtp *act = (struct ofl_exp_action_soft_decapsulate_gtp *) action;
-
-                    // TODO: error handling
-
-                    state_table_soft_decapsulate_gtp(act, pkt);
-                    packet_handle_std_validate(&pkt->handle_std);
                     break;
                 }
                 default:

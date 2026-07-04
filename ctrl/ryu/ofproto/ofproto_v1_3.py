@@ -1203,7 +1203,8 @@ oxm_types = [
     #oxm_fields.ONFExperimenter('tcp_flags', 42, type_desc.Int2),
     # This is our extension o the openflow basic
     oxm_fields.OpenFlowBasic('tcp_flags',40,type_desc.Int2),
-
+    oxm_fields.OpenFlowBasic('goose_appid', 41, type_desc.Int2),
+    oxm_fields.OpenFlowBasic('goose_length', 42, type_desc.Int2),
     # EXT-233 Output match Extension
     # NOTE(yamamoto): The spec says uint64_t but I assume it's an error.
     oxm_fields.ONFExperimenter('actset_output', 43, type_desc.Int4)

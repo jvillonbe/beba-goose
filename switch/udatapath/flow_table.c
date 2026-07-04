@@ -30,7 +30,7 @@
 
 #include <stdbool.h>
 #include <string.h>
-#include "dynamic-string.h"
+#include "lib/dynamic-string.h"
 #include "datapath.h"
 #include "flow_table.h"
 #include "flow_entry.h"
@@ -40,7 +40,7 @@
 #include "dp_capabilities.h"
 //#include "packet_handle_std.h"
 
-#include "vlog.h"
+#include "lib/vlog.h"
 #define LOG_MODULE VLM_flow_t
 
 static struct vlog_rate_limit rl = VLOG_RATE_LIMIT_INIT(60, 60);
@@ -53,7 +53,7 @@ uint32_t  oxm_ids[]={OXM_OF_IN_PORT,OXM_OF_IN_PHY_PORT,OXM_OF_METADATA,OXM_OF_ET
                         OXM_OF_ARP_SHA, OXM_OF_ARP_THA, OXM_OF_IPV6_SRC, OXM_OF_IPV6_DST, OXM_OF_IPV6_FLABEL,
                         OXM_OF_ICMPV6_TYPE, OXM_OF_ICMPV6_CODE, OXM_OF_IPV6_ND_TARGET, OXM_OF_IPV6_ND_SLL,
                         OXM_OF_IPV6_ND_TLL, OXM_OF_MPLS_LABEL, OXM_OF_MPLS_TC, OXM_OF_MPLS_BOS, OXM_OF_PBB_ISID,
-                        OXM_OF_TUNNEL_ID, OXM_OF_IPV6_EXTHDR};
+                        OXM_OF_TUNNEL_ID, OXM_OF_IPV6_EXTHDR, OXM_OF_GOOSE_APPID, OXM_OF_GOOSE_LENGTH};
 
 #define NUM_OXM_IDS     (sizeof(oxm_ids) / sizeof(uint32_t))
 /* Do *NOT* use N_OXM_FIELDS, it's ligically wrong and can run over

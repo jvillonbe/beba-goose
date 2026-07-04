@@ -32,7 +32,7 @@
 #ifndef OFL_LOG_VLOG_H
 #define OFL_LOG_VLOG_H
 
-#include "vlog.h"
+#include "lib/vlog.h"
 
 #define VLOG_NAME(NAME) VLM_##NAME
 

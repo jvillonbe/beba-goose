@@ -124,6 +124,8 @@ IPV6_ND_SOURCE_LINK_LAYER = 'ipv6-nd-source-link-layer'
 IPV6_ND_TARGET_LINK_LAYER = 'ipv6-nd-target-link-layer'
 MPLS_LABEL = 'mpls-label'
 MPLS_TC = 'mpls-tc'
+GOOSE_APPID = 'goose-appid'
+GOOSE_LENGTH = 'goose-length'
 
 # of-port-current-feature-list and of-port-other-feature-list
 RATE = 'rate'

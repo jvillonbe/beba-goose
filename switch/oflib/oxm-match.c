@@ -48,22 +48,22 @@
 #include "oxm-match.h"
 
 #include <netinet/icmp6.h>
-#include "hmap.h"
-#include "hash.h"
-#include "ofp.h"
-#include "ofpbuf.h"
-#include "byte-order.h"
-#include "packets.h"
-#include "ofpbuf.h"
+#include "lib/hmap.h"
+#include "lib/hash.h"
+#include "lib/ofp.h"
+#include "lib/ofpbuf.h"
+#include "lib/byte-order.h"
+#include "lib/packets.h"
+#include "lib/ofpbuf.h"
 #include "oflib/ofl-structs.h"
 #include "oflib/ofl-utils.h"
 #include "oflib/ofl-print.h"
-#include "unaligned.h"
-#include "byte-order.h"
-#include "../include/openflow/openflow.h"
+#include "lib/unaligned.h"
+#include "lib/byte-order.h"
+#include "openflow/openflow.h"
 
 #define LOG_MODULE VLM_oxm_match
-#include "vlog.h"
+#include "lib/vlog.h"
 
 static struct vlog_rate_limit rl = VLOG_RATE_LIMIT_INIT(1, 5);
 
@@ -563,6 +563,14 @@ parse_oxm_entry(struct ofl_match *match, const struct oxm_field *f, const void *
         case OFI_OXM_OF_IPV6_EXTHDR_W:
             ofl_structs_match_put16m(match, f->header, ntohs(*((uint16_t const*) value)),ntohs(*((uint16_t const*) mask)));
             return 0;
+	case OFI_OXM_OF_GOOSE_APPID:{
+            ofl_structs_match_put16(match, f->header, ntohs(*((uint16_t const*)value)));
+            return 0;
+        }
+	case OFI_OXM_OF_GOOSE_LENGTH:{
+            ofl_structs_match_put16(match, f->header, ntohs(*((uint16_t const*)value)));
+            return 0;
+        }
         case OFI_OXM_EXP_STATE:
         case OFI_OXM_EXP_STATE_W:
         case OFI_OXM_EXP_GLOBAL_STATE:

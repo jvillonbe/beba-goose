@@ -121,7 +121,7 @@ static inline bool eth_addr_is_reserved(const uint8_t ea[ETH_ADDR_LEN])
 #define ETH_TYPE_VLAN_PBB_S    0x88e7
 #define ETH_TYPE_MPLS          0x8847
 #define ETH_TYPE_MPLS_MCAST    0x8848
-
+#define ETH_TYPE_GOOSE	       0x88b8
 #define ETH_HEADER_LEN 14
 #define ETH_PAYLOAD_MIN 46
 #define ETH_PAYLOAD_MAX 1500
@@ -395,6 +395,10 @@ struct pbb_header {
     uint16_t pbb_next_type;
 };
 
+
+
+
+
 #define MPLS_LABEL_MAX   1048575
 #define MPLS_TC_MAX            7
 
@@ -414,6 +418,22 @@ struct mpls_header {
 
 BUILD_ASSERT_DECL(MPLS_HEADER_LEN == sizeof(struct mpls_header));
 
+
+
+
+#define GOOSE_HEADER_LEN 8
+
+struct goose_header {
+uint16_t goose_appid;
+uint16_t goose_length;
+uint16_t goose_rsvd1;
+uint16_t goose_rsvd2;
+};
+
+BUILD_ASSERT_DECL(GOOSE_HEADER_LEN == sizeof(struct goose_header));
+
+
+
 struct protocols_std {
    struct eth_header      * eth;
    struct snap_header     * eth_snap; /* points to SNAP header if eth is 802.3 */
@@ -428,6 +448,7 @@ struct protocols_std {
    struct udp_header      * udp;
    struct sctp_header     * sctp;
    struct icmp_header     * icmp;
+   struct goose_header    * goose;
 };
 
 static inline void
@@ -445,6 +466,7 @@ protocol_reset(struct protocols_std *proto) {
     proto->sctp      = NULL;
     proto->icmp      = NULL;
     proto->pbb       = NULL;
+    proto->goose     = NULL;
 }
 
 

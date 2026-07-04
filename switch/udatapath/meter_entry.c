@@ -30,20 +30,20 @@
  */
 
 #include <stdbool.h>
-#include "csum.h"
+#include "lib/csum.h"
 #include "flow_entry.h"
 #include "meter_entry.h"
 #include "meter_table.h"
 #include "dp_actions.h"
 #include "datapath.h"
-#include "util.h"
+#include "lib/util.h"
 #include "oflib/ofl.h"
 #include "oflib/ofl-structs.h"
 #include "oflib/ofl-utils.h"
 #include "oflib/ofl-messages.h"
-#include "timeval.h"
+#include "lib/timeval.h"
 #include <math.h>
-#include "vlog.h"
+#include "lib/vlog.h"
 #define LOG_MODULE VLM_meter_e
 
 static struct vlog_rate_limit rl = VLOG_RATE_LIMIT_INIT(60, 60);

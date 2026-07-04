@@ -32,7 +32,7 @@
  */
 
 #include <netinet/in.h>
-#include "csum.h"
+#include "lib/csum.h"
 #include "dp_exp.h"
 #include "dp_actions.h"
 #include "dp_buffers.h"
@@ -41,12 +41,12 @@
 #include "oflib/ofl-actions.h"
 #include "oflib/ofl-log.h"
 #include "packet.h"
-#include "packets.h"
+#include "lib/packets.h"
 #include "pipeline.h"
 #include "crc32.h"
-#include "util.h"
+#include "lib/util.h"
 #include "oflib/oxm-match.h"
-#include "hash.h"
+#include "lib/hash.h"
 
 #define LOG_MODULE VLM_dp_acts
 
@@ -175,6 +175,7 @@ set_field(struct packet *pkt, struct ofl_action_set_field *act )
                     udp->udp_csum = recalc_csum32(udp->udp_csum,
                         ipv4->ip_src, *((uint32_t*) act->field->value));
                 }
+
                 ipv4->ip_csum = recalc_csum32(ipv4->ip_csum, ipv4->ip_src,
                                      *((uint32_t*) act->field->value));
 
@@ -412,19 +413,14 @@ set_field(struct packet *pkt, struct ofl_action_set_field *act )
                 break;
             }
             case OXM_OF_TUNNEL_ID :{
-                /*struct  ofl_match_tlv *f;
+                struct  ofl_match_tlv *f;
                 HMAP_FOR_EACH_WITH_HASH(f, struct ofl_match_tlv,
                     hmap_node, hash_int(OXM_OF_TUNNEL_ID, 0), &(pkt)->handle_std.match.match_fields){
                     VLOG_DBG_RL(LOG_MODULE, &rl, "TUNNEL = %"PRIu64"\n", *f->value);
                     uint64_t *tunnel_id = (uint64_t*) f->value;
                     *tunnel_id = *((uint64_t*) act->field->value);
                     VLOG_DBG_RL(LOG_MODULE, &rl, "TUNNEL2 = %"PRIu64"\n", *f->value);
-                }*/
-                size_t len = ETH_HEADER_LEN + IP_HEADER_LEN + UDP_HEADER_LEN + 4;
-                // very, very hardcoded but does what it has to do
-                // occhio forse bisogna convertire il valore
-                uint32_t val = htonl(*act->field->value);
-                memcpy((uint8_t *)pkt->buffer->data + len, &val, 4);
+                }
                 break;
             }
             case OXM_OF_METADATA:{
@@ -435,6 +431,14 @@ set_field(struct packet *pkt, struct ofl_action_set_field *act )
                     *metadata = *((uint64_t*) act->field->value) & 0xFFFFFFFF;
                     VLOG_DBG_RL(LOG_MODULE, &rl, "Executing write metadata: %"PRIu64"", *metadata);
                 }
+                break;
+            }
+	    case OXM_OF_GOOSE_APPID: {
+                pkt->handle_std.proto.goose->goose_appid = htons(*((uint16_t*) act->field->value));
+                break;
+            }
+	    case OXM_OF_GOOSE_LENGTH: {
+                pkt->handle_std.proto.goose->goose_length = htons(*((uint16_t*) act->field->value));
                 break;
             }
             default:

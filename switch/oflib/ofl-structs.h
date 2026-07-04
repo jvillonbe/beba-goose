@@ -40,7 +40,7 @@
 #include "ofl.h"
 #include "ofl-actions.h"
 #include "ofl-packets.h"
-#include "compiler.h"
+#include "lib/compiler.h"
 #include "../lib/hmap.h"
 #include "../lib/hash.h"
 

@@ -265,27 +265,6 @@ def OFPExpActionWriteContextToField(src_type,dst_field,src_id=None):
     data=struct.pack(bebaproto.OFP_EXP_WRITE_CONTEXT_TO_FIELD_PACK_STR, act_type, src_type, src_id, dst_field)
     return ofproto_parser.OFPActionExperimenterUnknown(experimenter=0xBEBABEBA, data=data)
 
-def OFPExpActionDecapsulateGTP():
-
-    act_type=bebaproto.OFPAT_EXP_DECAPSULATE_GTP
-
-    data=struct.pack(bebaproto.OFP_EXP_DECAPSULATE_GTP_PACK_STR, act_type)
-    return ofproto_parser.OFPActionExperimenterUnknown(experimenter=0xBEBABEBA, data=data)
-
-def OFPExpActionSoftDecapsulateGTP():
-
-    act_type=bebaproto.OFPAT_EXP_SOFT_DECAPSULATE_GTP
-
-    data=struct.pack(bebaproto.OFP_EXP_SOFT_DECAPSULATE_GTP_PACK_STR, act_type)
-    return ofproto_parser.OFPActionExperimenterUnknown(experimenter=0xBEBABEBA, data=data)
-
-def OFPExpActionEncapsulateGTP(pkttmp_id):
-
-    act_type=bebaproto.OFPAT_EXP_ENCAPSULATE_GTP
-
-    data=struct.pack(bebaproto.OFP_EXP_ENCAPSULATE_GTP_PACK_STR, act_type, 0x0, pkttmp_id)
-    return ofproto_parser.OFPActionExperimenterUnknown(experimenter=0xBEBABEBA, data=data)
-
 def OFPExpMsgConfigureStatefulTable(datapath, stateful, table_id):
     command=bebaproto.OFPSC_EXP_STATEFUL_TABLE_CONFIG
     data=struct.pack(bebaproto.OFP_EXP_STATE_MOD_PACK_STR, command)
@@ -1000,6 +979,23 @@ def get_field_string(field,key,key_count,offset):
             return ("ext_hdr=\"%d\""%(value),length)
         else:
             return ("ext_hdr=*",0)
+    elif field==ofproto.OXM_OF_GOOSE_APPID:
+        if key_count!=0:
+            length = 2
+            value = struct.unpack('<H', array('B',key[offset:offset+length]))[0]
+            return ("goose_appid=\"%d\""%(value),length)
+        else:
+            return ("goose_appid=*",0)
+    elif field==ofproto.OXM_OF_GOOSE_LENGTH:
+        if key_count!=0:
+            length = 2
+            value = struct.unpack('<H', array('B',key[offset:offset+length]))[0]
+            return ("goose_length=\"%d\""%(value),length)
+        else:
+            return ("goose_length=*",0)
+
+
+
 
 def state_entry_key_to_str(state_stats):
     offset = 0

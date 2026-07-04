@@ -35,10 +35,10 @@
 #include <netinet/in.h>
 #include "packet_handle_std.h"
 #include "packet.h"
-#include "packets.h"
+#include "lib/packets.h"
 #include "oflib/ofl-structs.h"
 #include "openflow/openflow.h"
-#include "compiler.h"
+#include "lib/compiler.h"
 
 #include "lib/hash.h"
 #include "lib/util.h"
@@ -47,17 +47,8 @@
 #include "dp_capabilities.h"
 #include "oflib-exp/ofl-exp-beba.h"
 
-#include "../config.h"
+#include <config.h>
 
-extern bool soft_decap_parsing;
-
-bool get_soft_flag(){
-    return soft_decap_parsing;
-}
-
-void set_soft_flag(bool flag){
-    soft_decap_parsing = flag;
-}
 
 int packet_parse(struct packet const *pkt, struct ofl_match *, struct protocols_std *proto);
 
@@ -66,7 +57,6 @@ int packet_parse(struct packet const *pkt, struct ofl_match *m, struct protocols
 	size_t offset = 0;
 	uint16_t eth_type = 0x0000;
         uint8_t next_proto = 0;
-    bool soft_decap_parsing = false;
 
 	/* Resets all protocol fields to NULL */
 
@@ -112,13 +102,6 @@ int packet_parse(struct packet const *pkt, struct ofl_match *m, struct protocols
 
         proto->eth = (struct eth_header *)((uint8_t const *) pkt->buffer->data + offset);
         offset += sizeof(struct eth_header);
-
-        // SOFT_DECAP patch
-        if (get_soft_flag()) {
-            offset += 20 + 8 + 8;
-            set_soft_flag(false);
-        }
-
 
 	eth_type = ntohs(proto->eth->eth_type);
 
@@ -229,6 +212,29 @@ int packet_parse(struct packet const *pkt, struct ofl_match *m, struct protocols
             return 0;
         }
 
+	/*GOOSE*/
+	if (eth_type == ETH_TYPE_GOOSE){
+	
+        	if (unlikely(pkt->buffer->size < offset + sizeof(struct goose_header))) {
+	            return -1;
+	    }
+	    proto->goose = (struct goose_header *)((uint8_t const *) pkt->buffer->data + offset);
+	    offset += sizeof(struct goose_header);
+	   /* ofl_structs_match_put16(m, OXM_OF_GOOSE_APPID, proto->goose->goose_appid);
+	    ofl_structs_match_put16(m, OXM_OF_GOOSE_LENGTH, proto->goose->goose_length);
+	    ofl_structs_match_put16(m, OXM_OF_GOOSE_RSVD1, proto->goose->goose_rsvd1);
+	    ofl_structs_match_put16(m, OXM_OF_GOOSE_RSVD2, proto->goose->goose_rsvd2);
+*/
+
+	    ofl_structs_match_put16(m, OXM_OF_GOOSE_APPID, ntohs(proto->goose->goose_appid));
+            ofl_structs_match_put16(m, OXM_OF_GOOSE_LENGTH, ntohs(proto->goose->goose_length));
+            ofl_structs_match_put16(m, OXM_OF_GOOSE_RSVD1, ntohs(proto->goose->goose_rsvd1));
+            ofl_structs_match_put16(m, OXM_OF_GOOSE_RSVD2, ntohs(proto->goose->goose_rsvd2));
+
+	
+	    return 0;
+        }
+
         if (eth_type == ETH_TYPE_MPLS ||
             eth_type == ETH_TYPE_MPLS_MCAST) {
             uint32_t mpls_label;
@@ -285,7 +291,6 @@ int packet_parse(struct packet const *pkt, struct ofl_match *m, struct protocols
 
             return 0;
         }
-
         /* Network Layer */
         else if (eth_type == ETH_TYPE_IP) {
 		if (unlikely(pkt->buffer->size < offset + sizeof(struct ip_header))) {
@@ -365,12 +370,6 @@ int packet_parse(struct packet const *pkt, struct ofl_match *m, struct protocols
             ofl_structs_match_put16(m, OXM_OF_UDP_DST,
                                                 ntohs(proto->udp->udp_dst));
 
-            if (ntohs(proto->udp->udp_dst) == 2152) {  // gtp default udp port
-                offset += 4; 
-                uint32_t *teid = (uint32_t *)((uint8_t const *) pkt->buffer->data + offset);
-                ofl_structs_match_put64(m, OXM_OF_TUNNEL_ID, (uint64_t) ntohl(*teid));
-            }
-        
             return 0;
 
         }
@@ -477,8 +476,6 @@ packet_handle_std_validate(struct packet_handle_std *handle) {
     gettimeofday(&tv,NULL);
     timestamp = (1000000 * tv.tv_sec + tv.tv_usec)/1000; // timestamp in ms
 
-    fprintf(stderr, "validating pkt\n");
-
     if(handle->valid)
         return;
 
@@ -568,8 +565,7 @@ packet_handle_std_validate(struct packet_handle_std *handle) {
 #endif
     /*Add metadata  and tunnel_id value to the hash_map */
     ofl_structs_match_put64(&handle->match,  OXM_OF_METADATA, metadata);
-    /* Tunnel id is inserted only if a packet is gtp encapsulated*/
-    //ofl_structs_match_put64(&handle->match,  OXM_OF_TUNNEL_ID, tunnel_id); 
+    ofl_structs_match_put64(&handle->match,  OXM_OF_TUNNEL_ID, tunnel_id);
 }
 
 

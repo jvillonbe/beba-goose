@@ -643,7 +643,8 @@ class Flow(object):
         self.pbb_isid = 0
         self.tunnel_id = 0
         self.ipv6_exthdr = 0
-
+        self.goose_appid = 0
+	self.goose_length = 0
 
 class FlowWildcards(object):
     def __init__(self):
@@ -1237,6 +1238,15 @@ class OFPMatch(StringifyMixin):
             self.append_field(header, self._flow.ipv6_exthdr,
                               self._wc.ipv6_exthdr_mask)
 
+	if self._wc.ft_test(ofproto.OFPXMT_OFB_GOOSE_APPID):
+	    self.append_field(ofproto.OXM_OF_GOOSE_APPID, self._flow.goose_appid)
+
+	if self._wc.ft_test(ofproto.OFPXMT_OFB_GOOSE_LENGTH):
+            self.append_field(ofproto.OXM_OF_GOOSE_LENGTH, self._flow.goose_length)
+
+
+
+
         field_offset = offset + 4
         for f in self.fields:
             f.serialize(buf, field_offset)
@@ -1534,6 +1544,15 @@ class OFPMatch(StringifyMixin):
         self._wc.ft_set(ofproto.OFPXMT_OFB_IPV6_EXTHDR)
         self._wc.ipv6_exthdr_mask = mask
         self._flow.ipv6_exthdr = hdr
+
+    def set_goose_appid(self, goose_appid):
+	self._wc.ft_set(ofproto.OFPXMT_OFB_GOOSE_APPID)
+	self._flow.goose_appid = goose_appid
+
+    def set_goose_length(self, goose_length):	
+	self._wc.ft_set(ofproto.OFPXMT_OFB_GOOSE_LENGTH)
+	self._flow.goose_length = goose_length
+
 
 
 class OFPPropUnknown(StringifyMixin):
@@ -2214,6 +2233,22 @@ class MTTCPFlags(OFPMatchField):
         super(MTTCPFlags, self).__init__(header)
         self.value = value
         self.mask = mask
+
+@OFPMatchField.register_field_header([ofproto.OXM_OF_GOOSE_APPID])
+class MTGOOSEAppid(OFPMatchField):
+    pack_str = '!H'
+
+    def __init__(self, header, value, mask=None):
+        super(MTGOOSEAppid, self).__init__(header)
+        self.value = value
+
+@OFPMatchField.register_field_header([ofproto.OXM_OF_GOOSE_LENGTH])
+class MTGOOSELength(OFPMatchField):
+    pack_str = '!H'
+
+    def __init__(self, header, value, mask=None):
+        super(MTGOOSELength, self).__init__(header)
+        self.value = value
 
 
 

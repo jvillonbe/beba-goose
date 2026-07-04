@@ -54,6 +54,10 @@ OFP_CHECK_LIBOPENFLOW
 OFP_CHECK_IF_PACKET
 OFP_CHECK_HWTABLES
 OFP_CHECK_HWLIBS
+AM_CONDITIONAL([BUILD_HW_LIBS], [test "x$build_hw_libs" = "xyes"])
+AM_CONDITIONAL([NF2], [test "x$have_nf2" = "xyes"])
+
+
 AC_SYS_LARGEFILE
 
 AC_CHECK_FUNCS([strsignal])
@@ -78,7 +82,7 @@ AC_DEFINE(BEBA_STATE_ENABLED,       1,   [BEBA stateful processing enabled])
 AC_DEFINE(BEBA_STATE_FLUSH_INTERVAL,1,   [BEBA state table flush interval (in seconds)])
 AC_DEFINE(BEBA_STATE_NOTIFICATIONS, 0,   [BEBA state notifications enable])
 AC_DEFINE(BEBA_USE_LIBPCAP,         1,   [BEBA pcap packet I/O acceleration])
-AC_DEFINE(BEBA_USE_LIBPCAP_ZEROCOPY,1,   [BEBA zero-copy using pcap buffers])
+#AC_DEFINE(BEBA_USE_LIBPCAP_ZEROCOPY,1,   [BEBA zero-copy using pcap buffers])
 AC_DEFINE(BEBA_WORK_BUDGET,         128, [BEBA work budget for batch I/O acceleration])
 AC_DEFINE(BEBA_CTRL_PLANE_RELAX,    0,   [BEBA control-plane relax factor (power of 2)])
 AC_DEFINE(BEBA_MATCH_POOL_SIZE,     16,  [BEBA size of pool for small TLV node])
@@ -89,6 +93,7 @@ AC_DEFINE(BEBA_HMAP_INIT_SIZE,      8,   [BEBA size of init hmap])
 #OFP_CHECK_LINUX(l26, 2.6, KBLD26, KSRC26, L26_ENABLED)
 
 OFP_CHECK_DPKG_BUILDPACKAGE
+AM_CONDITIONAL([HAVE_DPKG_BUILDPACKAGE], [test "x$have_dpkg_buildpackage" = "xyes"])
 
 OFP_ENABLE_OPTION([-Wall])
 OFP_ENABLE_OPTION([-Wextra])

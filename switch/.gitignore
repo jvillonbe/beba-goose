@@ -130,7 +130,4 @@ utilities/ofp-read.o
 *~
 cscope.files
 .*.swp
-.tags*
-.idea
-CMake*
-cmake-build-debug
+.tags
