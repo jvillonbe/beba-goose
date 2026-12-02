@@ -33,8 +33,8 @@
 #define METER_TABLE_H 1
 
 #include <stdbool.h>
-#include "hmap.h"
-#include "list.h"
+#include "lib/hmap.h"
+#include "lib/list.h"
 #include "packet.h"
 #include "oflib/ofl-structs.h"
 #include "oflib/ofl-messages.h"

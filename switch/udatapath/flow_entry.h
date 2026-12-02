@@ -35,10 +35,10 @@
 #include <stdbool.h>
 #include <sys/types.h>
 #include "datapath.h"
-#include "list.h"
+#include "lib/list.h"
 #include "oflib/ofl-structs.h"
 #include "oflib/ofl-messages.h"
-#include "timeval.h"
+#include "lib/timeval.h"
 
 /****************************************************************************
  * Implementation of a flow table entry.

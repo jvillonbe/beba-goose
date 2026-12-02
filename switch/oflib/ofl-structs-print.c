@@ -446,7 +446,15 @@ ofl_structs_oxm_tlv_print(FILE *stream, struct ofl_match_tlv *f)
 						fprintf(stream, ", ext_hdr_mask=\"0x%x\"", *((uint16_t*)(f->value+4)));
 					}
 					break;
-		                        
+		                case OFPXMT_OFB_GOOSE_APPID:
+                                        fprintf(stream, "goose_appid=\"%d\"", *((uint16_t*) f->value));
+                                        break;
+                                case OFPXMT_OFB_GOOSE_LENGTH:
+                                        fprintf(stream, "goose_length=\"%d\"", *((uint16_t*) f->value));
+                                        break;
+				case OFPXMT_OFB_GOOSE_ALLDATA:
+    					fprintf(stream, " goose_Data01=\"%u\"", *((uint8_t *) f->value));
+    					break; 
 		        default:
 					fprintf(stream, "unknown type %d", field);					
 				

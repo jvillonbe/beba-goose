@@ -33,7 +33,7 @@
 #include <stdlib.h>
 
 #include "action_set.h"
-#include "compiler.h"
+#include "lib/compiler.h"
 #include "dp_actions.h"
 #include "dp_buffers.h"
 #include "dp_exp.h"
@@ -46,10 +46,10 @@
 #include "meter_table.h"
 #include "oflib/ofl.h"
 #include "oflib/ofl-structs.h"
-#include "util.h"
-#include "hash.h"
+#include "lib/util.h"
+#include "lib/hash.h"
 #include "oflib/oxm-match.h"
-#include "vlog.h"
+#include "lib/vlog.h"
 #include "dp_capabilities.h"
 #include "oflib-exp/ofl-exp-beba.h"
 

@@ -31,7 +31,7 @@
 #include "ofl-structs.h"
 #include "lib/hash.h"
 #include "oxm-match.h"
-#include "compiler.h"
+#include "lib/compiler.h"
 
 
 void

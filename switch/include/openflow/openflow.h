@@ -328,7 +328,13 @@ enum oxm_ofb_match_fields {
     OFPXMT_OFB_PBB_ISID = 37,       /* PBB I-SID. */
     OFPXMT_OFB_TUNNEL_ID = 38,      /* Logical Port Metadata. */
     OFPXMT_OFB_IPV6_EXTHDR = 39,    /* IPv6 Extension Header pseudo-field */
-    OFPXMT_OFB_TCP_FLAGS = 40       /* TCP Flags */
+    OFPXMT_OFB_TCP_FLAGS = 40,       /* TCP Flags */
+    OFPXMT_OFB_GOOSE_APPID = 41,
+    OFPXMT_OFB_GOOSE_LENGTH = 42,
+    OFPXMT_OFB_GOOSE_RSVD1  = 43,
+    OFPXMT_OFB_GOOSE_RSVD2  = 44,
+    OFPXMT_OFB_GOOSE_ALLDATA = 45,    
+
 };
 
 /* The VLAN id is 12-bits, so we can use the entire 16 bits to indicate

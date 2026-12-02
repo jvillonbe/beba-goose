@@ -39,7 +39,7 @@
 #define ETH_TYPE_PBB           0x88e7
 #define ETH_TYPE_MPLS          0x8847
 #define ETH_TYPE_MPLS_MCAST    0x8848
-
+#define ETH_TYPE_GOOSE	       0x88b8
 #define PBB_ISID_LEN		   3
 #define ETH_ADDR_LEN           6
 #define IPv6_ADDR_LEN	       16
@@ -54,8 +54,6 @@
 #define VLAN_VID_MAX 4095
 #define VLAN_PCP_MAX 7
 
-
-
 #define MPLS_TTL_MASK 0x000000ff
 #define MPLS_TTL_SHIFT 0
 #define MPLS_S_MASK 0x00000100
@@ -67,8 +65,6 @@
 
 #define MPLS_LABEL_MAX   1048575
 #define MPLS_TC_MAX            7
-
-
 
 #define IP_ECN_MASK 0x03
 #define IP_DSCP_MASK 0xfc

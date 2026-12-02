@@ -121,7 +121,7 @@ static inline bool eth_addr_is_reserved(const uint8_t ea[ETH_ADDR_LEN])
 #define ETH_TYPE_VLAN_PBB_S    0x88e7
 #define ETH_TYPE_MPLS          0x8847
 #define ETH_TYPE_MPLS_MCAST    0x8848
-
+#define ETH_TYPE_GOOSE	       0x88b8
 #define ETH_HEADER_LEN 14
 #define ETH_PAYLOAD_MIN 46
 #define ETH_PAYLOAD_MAX 1500
@@ -395,6 +395,10 @@ struct pbb_header {
     uint16_t pbb_next_type;
 };
 
+
+
+
+
 #define MPLS_LABEL_MAX   1048575
 #define MPLS_TC_MAX            7
 
@@ -414,6 +418,23 @@ struct mpls_header {
 
 BUILD_ASSERT_DECL(MPLS_HEADER_LEN == sizeof(struct mpls_header));
 
+
+
+
+#define GOOSE_HEADER_LEN 8
+
+struct goose_header {
+uint16_t goose_appid;
+uint16_t goose_length;
+uint16_t goose_rsvd1;
+uint16_t goose_rsvd2;
+};
+
+BUILD_ASSERT_DECL(GOOSE_HEADER_LEN == sizeof(struct goose_header));
+
+#define GOOSE_PDU_TAG       0x61
+#define GOOSE_ALLDATA_TAG   0xAB
+
 struct protocols_std {
    struct eth_header      * eth;
    struct snap_header     * eth_snap; /* points to SNAP header if eth is 802.3 */
@@ -428,6 +449,8 @@ struct protocols_std {
    struct udp_header      * udp;
    struct sctp_header     * sctp;
    struct icmp_header     * icmp;
+   struct goose_header    * goose;
+   const uint8_t          * goose_Data01;
 };
 
 static inline void
@@ -445,7 +468,66 @@ protocol_reset(struct protocols_std *proto) {
     proto->sctp      = NULL;
     proto->icmp      = NULL;
     proto->pbb       = NULL;
+    proto->goose     = NULL;
+    proto->goose_Data01 = NULL;	
 }
+/*
+// parser para localizar allData
+static inline int
+goose_parse_alldata(const uint8_t *data,
+                    size_t len,
+                    uint8_t **allData)
+{
+    size_t pdu_len, pdu_len_bytes;
+    size_t offset = 0;
+
+    *allData = NULL;
+
+    if (len < 2 || data[0] != GOOSE_PDU_TAG)
+        return -1;
+
+    if (goose_ber_get_length(data + 1, len - 1,
+                             &pdu_len, &pdu_len_bytes))
+        return -1;
+
+    size_t header_len = 1 + pdu_len_bytes;
+
+    if (header_len > len || pdu_len > len - header_len)
+        return -1;
+
+    const uint8_t *pdu = data + header_len;
+    size_t remaining = pdu_len;
+
+    while (remaining >= 2) {
+        uint8_t tag = pdu[offset];
+
+        size_t field_len, field_len_bytes;
+
+        if (goose_ber_get_length(pdu + offset + 1,
+                                 remaining - 1,
+                                 &field_len,
+                                 &field_len_bytes))
+            return -1;
+
+        size_t tlv_len = 1 + field_len_bytes;
+
+        if (tlv_len > remaining ||
+            field_len > remaining - tlv_len)
+            return -1;
+
+        if (tag == GOOSE_ALLDATA_TAG) {
+            *allData = (uint8_t *)(pdu + offset + tlv_len);
+            return 0;
+        }
+
+        offset += tlv_len + field_len;
+        remaining -= tlv_len + field_len;
+    }
+
+    return -1;
+}
+*/
+
 
 
 #endif /* packets.h */

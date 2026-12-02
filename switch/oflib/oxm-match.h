@@ -49,9 +49,9 @@
 #include <stdint.h>
 #include <sys/types.h>
 #include <netinet/in.h>
-#include "ofpbuf.h"
-#include "hmap.h"
-#include "packets.h"
+#include "lib/ofpbuf.h"
+#include "lib/hmap.h"
+#include "lib/packets.h"
 #include "../oflib/ofl-structs.h"
 
 #define OXM_HEADER__(VENDOR, FIELD, HASMASK, LENGTH) \
@@ -228,6 +228,13 @@
 #define OXM_OF_TCP_FLAGS        OXM_HEADER(0x8000,40,2)
 #define OXM_OF_TCP_FLAGS_W      OXM_HEADER_W(0x8000,40,2)
 
+#define OXM_OF_GOOSE_APPID OXM_HEADER      (0x8000, 41, 2)
+#define OXM_OF_GOOSE_LENGTH OXM_HEADER      (0x8000, 42, 2)
+#define OXM_OF_GOOSE_RSVD1 OXM_HEADER      (0x8000, 43, 2)
+#define OXM_OF_GOOSE_RSVD2 OXM_HEADER      (0x8000, 44, 2)
+#define OXM_OF_GOOSE_ALLDATA OXM_HEADER(0x8000, 45, 1)
+
+
 #define EXP_ID_LEN 4
 #define OXM_EXP_GLOBAL_STATE OXM_HEADER     (0xFFFF, 0, 8)
 #define OXM_EXP_GLOBAL_STATE_W OXM_HEADER_W (0xFFFF, 0, 6)  /*(experimenter_id + global_state + mask)/2*/
@@ -305,7 +312,7 @@ enum oxm_field_index {
 #define DEFINE_FIELD(HEADER,DL_TYPES, NW_PROTO, MASKABLE) \
         OFI_OXM_##HEADER,
 #include "oxm-match.def"
-    NUM_OXM_FIELDS = 73
+    NUM_OXM_FIELDS = 78
 };
 
 struct oxm_field {

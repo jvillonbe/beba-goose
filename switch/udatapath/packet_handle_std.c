@@ -35,10 +35,10 @@
 #include <netinet/in.h>
 #include "packet_handle_std.h"
 #include "packet.h"
-#include "packets.h"
+#include "lib/packets.h"
 #include "oflib/ofl-structs.h"
 #include "openflow/openflow.h"
-#include "compiler.h"
+#include "lib/compiler.h"
 
 #include "lib/hash.h"
 #include "lib/util.h"
@@ -47,16 +47,180 @@
 #include "dp_capabilities.h"
 #include "oflib-exp/ofl-exp-beba.h"
 
-#include "../config.h"
+#include <config.h>
 
-extern bool soft_decap_parsing;
 
-bool get_soft_flag(){
-    return soft_decap_parsing;
+static int
+goose_ber_get_length(const uint8_t *data,
+                     size_t available,
+                     size_t *length,
+                     size_t *length_bytes)
+{
+    uint8_t first;
+    size_t n;
+    size_t value;
+    size_t i;
+
+    if (available < 1)
+        return -1;
+
+    first = data[0];
+
+    /* Short definite form */
+    if (!(first & 0x80)) {
+        *length = first;
+        *length_bytes = 1;
+        return 0;
+    }
+
+    /* Long definite form */
+    n = first & 0x7f;
+
+    if (n == 0 || n > sizeof(size_t) || available < 1 + n)
+        return -1;
+
+    value = 0;
+
+    for (i = 0; i < n; i++) {
+        if (value > (SIZE_MAX >> 8))
+            return -1;
+
+        value = (value << 8) | data[1 + i];
+    }
+
+    *length = value;
+    *length_bytes = 1 + n;
+
+    return 0;
 }
 
-void set_soft_flag(bool flag){
-    soft_decap_parsing = flag;
+/*
+static inline int
+goose_parse_alldata(const uint8_t *data,
+                    size_t len,
+                    uint8_t **allData)
+{
+    size_t pdu_len, pdu_len_bytes;
+    size_t offset = 0;
+
+    *allData = NULL;
+
+    if (len < 2 || data[0] != GOOSE_PDU_TAG)
+        return -1;
+
+    if (goose_ber_get_length(data + 1, len - 1,
+                             &pdu_len, &pdu_len_bytes))
+        return -1;
+
+    size_t header_len = 1 + pdu_len_bytes;
+
+    if (header_len > len || pdu_len > len - header_len)
+        return -1;
+
+    const uint8_t *pdu = data + header_len;
+    size_t remaining = pdu_len;
+
+    while (remaining >= 2) {
+        uint8_t tag = pdu[offset];
+
+        size_t field_len, field_len_bytes;
+
+        if (goose_ber_get_length(pdu + offset + 1,
+                                 remaining - 1,
+                                 &field_len,
+                                 &field_len_bytes))
+            return -1;
+
+        size_t tlv_len = 1 + field_len_bytes;
+
+        if (tlv_len > remaining ||
+            field_len > remaining - tlv_len)
+            return -1;
+
+        if (tag == GOOSE_ALLDATA_TAG) {
+            *allData = (uint8_t *)(pdu + offset + tlv_len);
+            return 0;
+        }
+
+        offset += tlv_len + field_len;
+        remaining -= tlv_len + field_len;
+    }
+
+    return -1;
+}
+*/
+
+
+//GOOSE ALLDATA
+#define GOOSE_PDU_TAG       0x61
+#define GOOSE_ALLDATA_TAG   0xAB
+#define GOOSE_BOOLEAN_TAG   0x83
+
+static int
+goose_find_alldata(const uint8_t *data,
+                   size_t len,
+                   const uint8_t **boolean_value)
+{
+    size_t pdu_len, pdu_len_bytes;
+    size_t offset = 0;
+
+    *boolean_value = NULL;
+
+    /* Check GoosePdu */
+    if (len < 2 || data[0] != GOOSE_PDU_TAG)
+        return -1;
+
+    if (goose_ber_get_length(data + 1, len - 1,
+                             &pdu_len, &pdu_len_bytes))
+        return -1;
+
+    size_t pdu_header = 1 + pdu_len_bytes;
+
+    if (pdu_header > len || pdu_len > len - pdu_header)
+        return -1;
+
+    const uint8_t *pdu = data + pdu_header;
+    size_t remaining = pdu_len;
+
+    while (remaining >= 2) {
+
+        uint8_t tag = pdu[offset];
+
+        size_t field_len, length_bytes;
+
+        if (goose_ber_get_length(pdu + offset + 1,
+                                 remaining - 1,
+                                 &field_len, &length_bytes))
+            return -1;
+
+        size_t header_len = 1 + length_bytes;
+
+        if (header_len > remaining ||
+            field_len > remaining - header_len)
+            return -1;
+
+        if (tag == GOOSE_ALLDATA_TAG) {
+
+            const uint8_t *allData =
+                pdu + offset + header_len;
+
+            /* First allData element is BOOLEAN */
+            if (field_len < 3 ||
+                allData[0] != GOOSE_BOOLEAN_TAG ||
+                allData[1] != 0x01)
+                return -1;
+
+           // *boolean_value = (uint8_t *)&allData[2];
+	    *boolean_value = &allData[2];
+	
+            return 0;
+        }
+
+        offset += header_len + field_len;
+        remaining -= header_len + field_len;
+    }
+
+    return -1;
 }
 
 int packet_parse(struct packet const *pkt, struct ofl_match *, struct protocols_std *proto);
@@ -66,11 +230,13 @@ int packet_parse(struct packet const *pkt, struct ofl_match *m, struct protocols
 	size_t offset = 0;
 	uint16_t eth_type = 0x0000;
         uint8_t next_proto = 0;
-    bool soft_decap_parsing = false;
 
 	/* Resets all protocol fields to NULL */
 
 	protocol_reset(proto);
+
+
+//	
 
 #ifdef SKIP_TRILL
 	/* Optional functionality that removes TRILL encapsulation in live trials. */
@@ -112,13 +278,6 @@ int packet_parse(struct packet const *pkt, struct ofl_match *m, struct protocols
 
         proto->eth = (struct eth_header *)((uint8_t const *) pkt->buffer->data + offset);
         offset += sizeof(struct eth_header);
-
-        // SOFT_DECAP patch
-        if (get_soft_flag()) {
-            offset += 20 + 8 + 8;
-            set_soft_flag(false);
-        }
-
 
 	eth_type = ntohs(proto->eth->eth_type);
 
@@ -229,6 +388,104 @@ int packet_parse(struct packet const *pkt, struct ofl_match *m, struct protocols
             return 0;
         }
 
+
+	/*GOOSE*/
+/*	if (eth_type == ETH_TYPE_GOOSE){
+	
+        	if (unlikely(pkt->buffer->size < offset + sizeof(struct goose_header))) {
+	            return -1;
+	    }
+	    proto->goose = (struct goose_header *)((uint8_t const *) pkt->buffer->data + offset);
+	    offset += sizeof(struct goose_header);
+
+	    ofl_structs_match_put16(m, OXM_OF_GOOSE_APPID, ntohs(proto->goose->goose_appid));
+            ofl_structs_match_put16(m, OXM_OF_GOOSE_LENGTH, ntohs(proto->goose->goose_length));
+            ofl_structs_match_put16(m, OXM_OF_GOOSE_RSVD1, ntohs(proto->goose->goose_rsvd1));
+            ofl_structs_match_put16(m, OXM_OF_GOOSE_RSVD2, ntohs(proto->goose->goose_rsvd2));
+
+	    
+
+	    size_t goose_len = ntohs(proto->goose->goose_length);
+
+	    if (goose_len < GOOSE_HEADER_LEN ||
+     	 	goose_len > pkt->buffer->size - (offset - GOOSE_HEADER_LEN)) {
+    		return -1;
+	    }
+
+	    size_t goose_pdu_len = goose_len - GOOSE_HEADER_LEN;
+
+	    if (goose_find_alldata((uint8_t const *)pkt->buffer->data + offset, goose_pdu_len, &proto->goose_allData) == 0) {
+
+    		
+	    }	    
+
+	    return 0;
+        }
+*/
+
+	/* GOOSE */
+	if (eth_type == ETH_TYPE_GOOSE) {
+
+	    size_t goose_offset = offset;
+
+	    if (unlikely(pkt->buffer->size <
+			 goose_offset + sizeof(struct goose_header))) {
+		return -1;
+	    }
+
+	    proto->goose = (struct goose_header *)
+		((const uint8_t *)pkt->buffer->data + goose_offset);
+
+	    size_t goose_len = ntohs(proto->goose->goose_length);
+
+	    /* Verificar longitud del paquete GOOSE */
+	    if (goose_len < GOOSE_HEADER_LEN ||
+		goose_offset > pkt->buffer->size ||
+		goose_len > pkt->buffer->size - goose_offset) {
+		return -1;
+	    }
+
+	    size_t goose_pdu_len = goose_len - GOOSE_HEADER_LEN;
+
+	    /* Encontrar el primer BOOLEAN de allData */
+	    if (goose_find_alldata(
+		    (const uint8_t *)pkt->buffer->data +
+			goose_offset + GOOSE_HEADER_LEN,
+		    goose_pdu_len,
+		    &proto->goose_Data01) != 0) {
+		return -1;
+	    }
+
+	    /* Agregar campos GOOSE al match */
+	    ofl_structs_match_put16(
+		m, OXM_OF_GOOSE_APPID,
+		ntohs(proto->goose->goose_appid));
+
+	    ofl_structs_match_put16(
+		m, OXM_OF_GOOSE_LENGTH,
+		goose_len);
+
+	    ofl_structs_match_put16(
+		m, OXM_OF_GOOSE_RSVD1,
+		ntohs(proto->goose->goose_rsvd1));
+
+	    ofl_structs_match_put16(
+		m, OXM_OF_GOOSE_RSVD2,
+		ntohs(proto->goose->goose_rsvd2));
+
+	    /* Normalizar BOOLEAN: 0 = FALSE, 1 = TRUE */
+	    uint8_t boolean_value =
+		(*proto->goose_Data01 != 0) ? 1 : 0;
+
+	    ofl_structs_match_put8(
+		m, OXM_OF_GOOSE_ALLDATA, boolean_value);
+
+	    return 0;
+	}
+
+
+
+
         if (eth_type == ETH_TYPE_MPLS ||
             eth_type == ETH_TYPE_MPLS_MCAST) {
             uint32_t mpls_label;
@@ -285,7 +542,6 @@ int packet_parse(struct packet const *pkt, struct ofl_match *m, struct protocols
 
             return 0;
         }
-
         /* Network Layer */
         else if (eth_type == ETH_TYPE_IP) {
 		if (unlikely(pkt->buffer->size < offset + sizeof(struct ip_header))) {
@@ -365,12 +621,6 @@ int packet_parse(struct packet const *pkt, struct ofl_match *m, struct protocols
             ofl_structs_match_put16(m, OXM_OF_UDP_DST,
                                                 ntohs(proto->udp->udp_dst));
 
-            if (ntohs(proto->udp->udp_dst) == 2152) {  // gtp default udp port
-                offset += 4; 
-                uint32_t *teid = (uint32_t *)((uint8_t const *) pkt->buffer->data + offset);
-                ofl_structs_match_put64(m, OXM_OF_TUNNEL_ID, (uint64_t) ntohl(*teid));
-            }
-        
             return 0;
 
         }
@@ -477,8 +727,6 @@ packet_handle_std_validate(struct packet_handle_std *handle) {
     gettimeofday(&tv,NULL);
     timestamp = (1000000 * tv.tv_sec + tv.tv_usec)/1000; // timestamp in ms
 
-    fprintf(stderr, "validating pkt\n");
-
     if(handle->valid)
         return;
 
@@ -568,8 +816,7 @@ packet_handle_std_validate(struct packet_handle_std *handle) {
 #endif
     /*Add metadata  and tunnel_id value to the hash_map */
     ofl_structs_match_put64(&handle->match,  OXM_OF_METADATA, metadata);
-    /* Tunnel id is inserted only if a packet is gtp encapsulated*/
-    //ofl_structs_match_put64(&handle->match,  OXM_OF_TUNNEL_ID, tunnel_id); 
+    ofl_structs_match_put64(&handle->match,  OXM_OF_TUNNEL_ID, tunnel_id);
 }
 
 

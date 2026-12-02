@@ -41,9 +41,9 @@
 #include <stdint.h>
 
 #include "dp_buffers.h"
-#include "timeval.h"
+#include "lib/timeval.h"
 #include "packet.h"
-#include "vlog.h"
+#include "lib/vlog.h"
 
 #define LOG_MODULE VLM_dp_buf
 

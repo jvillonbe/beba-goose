@@ -221,6 +221,9 @@ static struct names16 band_names[] = {
 #define MATCH_PBB_ISID       "pbb_isid"
 #define MATCH_TUNNEL_ID      "tunn_id"    
 #define MATCH_EXT_HDR        "ext_hdr"
+#define MATCH_GOOSE_APPID    "goose_appid"
+#define MATCH_GOOSE_LENGTH   "goose_length"
+#define MATCH_GOOSE_ALLDATA  "goose_Data01"
 
 #define GROUP_MOD_COMMAND "cmd"
 #define GROUP_MOD_TYPE    "type"

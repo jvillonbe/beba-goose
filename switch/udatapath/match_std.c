@@ -36,7 +36,7 @@
 #include "match_std.h"
 
 
-#include "vlog.h"
+#include "lib/vlog.h"
 #define LOG_MODULE VLM_flow_e
 
 /* Returns true if two 8 bit values match */
