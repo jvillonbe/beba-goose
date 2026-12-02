@@ -1207,7 +1207,10 @@ oxm_types = [
     oxm_fields.OpenFlowBasic('goose_length', 42, type_desc.Int2),
     # EXT-233 Output match Extension
     # NOTE(yamamoto): The spec says uint64_t but I assume it's an error.
-    oxm_fields.ONFExperimenter('actset_output', 43, type_desc.Int4)
+    oxm_fields.ONFExperimenter('actset_output', 43, type_desc.Int4),
+    oxm_fields.OpenFlowBasic('goose_rsvd1', 43, type_desc.Int2),
+    oxm_fields.OpenFlowBasic('goose_rsvd2', 44, type_desc.Int2),
+    oxm_fields.OpenFlowBasic('goose_Data01', 45, type_desc.Int1)
 ] + nx_match.oxm_types + beba_v1_0.oxm_types
 
 oxm_fields.generate(__name__)

@@ -1767,6 +1767,16 @@ parse_match(char *str, struct ofl_match_header **match)
                 ofl_structs_match_put16(m, OXM_OF_GOOSE_LENGTH, goose_length);
             continue;
         }
+	if (strncmp(token, MATCH_GOOSE_ALLDATA KEY_VAL, strlen(MATCH_GOOSE_ALLDATA KEY_VAL)) == 0) {
+    	    uint8_t allData;
+
+    	    if (parse8(token + strlen(MATCH_GOOSE_ALLDATA KEY_VAL), NULL, 0, 1, &allData)) {
+        	   ofp_fatal(0, "Error parsing goose_Data01: %s.", token);
+    	    } else {
+        	ofl_structs_match_put8(m, OXM_OF_GOOSE_ALLDATA, allData);
+    	    }
+    	    continue;
+	}
 
 
 
@@ -2116,6 +2126,24 @@ parse_set_field(char *token, struct ofl_action_set_field *act)
           }
           return 0;
           }
+
+    if (strncmp(token, MATCH_GOOSE_ALLDATA KEY_VAL2,
+            strlen(MATCH_GOOSE_ALLDATA KEY_VAL2)) == 0) {
+ 	uint8_t *allData = xmalloc(1);
+
+    	if (parse32(token + strlen(MATCH_GOOSE_ALLDATA KEY_VAL2),
+                    NULL, 0, 1, allData)) {
+            ofp_fatal(0, "Error parsing goose_Data01 id: %s.", token);
+    	} 
+	else {
+        act->field = (struct ofl_match_tlv *) malloc(
+            sizeof(struct ofl_match_tlv));
+
+        act->field->header = OXM_OF_GOOSE_ALLDATA;
+        act->field->value = allData;
+    	}
+    return 0;
+    }    
 
 
     ofp_fatal(0, "Error parsing set_field arg: %s.", token);
@@ -3105,6 +3133,7 @@ struct oxm_str_mapping oxm_str_map[] =
     { .name=MATCH_EXT_HDR, .oxm_id=OXM_OF_IPV6_EXTHDR },
     { .name=MATCH_GOOSE_APPID, .oxm_id=OXM_OF_GOOSE_APPID },
     { .name=MATCH_GOOSE_LENGTH, .oxm_id=OXM_OF_GOOSE_LENGTH },
+    { .name = MATCH_GOOSE_ALLDATA, .oxm_id = OXM_OF_GOOSE_ALLDATA },
   };
 
 static void

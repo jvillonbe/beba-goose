@@ -645,6 +645,7 @@ class Flow(object):
         self.ipv6_exthdr = 0
         self.goose_appid = 0
 	self.goose_length = 0
+        self.goose_Data01 = 0
 
 class FlowWildcards(object):
     def __init__(self):
@@ -1244,7 +1245,8 @@ class OFPMatch(StringifyMixin):
 	if self._wc.ft_test(ofproto.OFPXMT_OFB_GOOSE_LENGTH):
             self.append_field(ofproto.OXM_OF_GOOSE_LENGTH, self._flow.goose_length)
 
-
+        if self._wc.ft_test(ofproto.OFPXMT_OFB_GOOSE_DATA01):
+            self.append_field(ofproto.OXM_OF_GOOSE_DATA01, self._flow.goose_Data01)
 
 
         field_offset = offset + 4
@@ -1553,7 +1555,9 @@ class OFPMatch(StringifyMixin):
 	self._wc.ft_set(ofproto.OFPXMT_OFB_GOOSE_LENGTH)
 	self._flow.goose_length = goose_length
 
-
+    def set_goose_Data01(self, Data01):
+        self._wc.ft_set(ofproto.OFPXMT_OFB_GOOSE_DATA01)
+        self._flow.goose_Data01 = Data01
 
 class OFPPropUnknown(StringifyMixin):
     def __init__(self, type_=None, length=None, buf=None):
@@ -2248,6 +2252,15 @@ class MTGOOSELength(OFPMatchField):
 
     def __init__(self, header, value, mask=None):
         super(MTGOOSELength, self).__init__(header)
+        self.value = value
+        
+
+@OFPMatchField.register_field_header([ofproto.OXM_OF_GOOSE_DATA01])
+class MTGooseAllData(OFPMatchField):
+    pack_str = '!B'
+
+    def __init__(self, header, value, mask=None):
+        super(MTGooseAllData, self).__init__(header)
         self.value = value
 
 

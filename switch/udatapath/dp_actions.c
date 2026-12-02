@@ -441,6 +441,13 @@ set_field(struct packet *pkt, struct ofl_action_set_field *act )
                 pkt->handle_std.proto.goose->goose_length = htons(*((uint16_t*) act->field->value));
                 break;
             }
+           //  case OXM_OF_GOOSE_ALLDATA: {
+    	//	if (pkt->handle_std.proto.goose_allData != NULL) {
+        //	    uint8_t value = *((uint8_t *) act->field->value);
+        //	    pkt->handle_std.proto.goose_allData[2] = (value != 0) ? 0xFF : 0x00;
+    	//	}
+    	  //      break;
+	   // }		
             default:
                 VLOG_WARN_RL(LOG_MODULE, &rl, "Trying to set unknow field.");
                 break;

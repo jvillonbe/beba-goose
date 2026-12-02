@@ -4033,7 +4033,9 @@ ofl_structs_state_entry_print(FILE *stream, uint32_t field, uint8_t *key, uint8_
 	case OFPXMT_OFB_GOOSE_LENGTH:
             fprintf(stream, "goose_length=\"%d\"", *((uint16_t*) key));
             break;
-
+        case OFPXMT_OFB_GOOSE_ALLDATA:
+    	    fprintf(stream, " goose_Data01=\"%u\"", ((uint8_t) key) != 0);
+            break;
 
         default:
             fprintf(stream, "unknown type %d", field);
@@ -4177,7 +4179,9 @@ ofl_structs_state_entry_print_default(FILE *stream, uint32_t field)
 	case OFPXMT_OFB_GOOSE_LENGTH:
             fprintf(stream, "goose_length=\"*\"");
             break;
-
+	case OFPXMT_OFB_GOOSE_ALLDATA:
+            fprintf(stream, " goose_Data01=\"*\" ");
+    	    break;
 
         default:
             fprintf(stream, "unknown type %d", field);

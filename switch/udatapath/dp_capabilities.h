@@ -102,7 +102,8 @@
                                   | OFPXMT_OFB_MPLS_LABEL     \
                                   | OFPXMT_OFB_MPLS_TC        \
 				  | OFPXMT_OFB_GOOSE_APPID    \
-				  | OFPXMT_OFB_GOOSE_LENGTH    )
+				  | OFPXMT_OFB_GOOSE_LENGTH   \
+				  | OFPXMT_OFB_GOOSE_ALLDATA  )
 
 #define DP_SUPPORTED_GROUPS ( OFPGT_ALL      \
 							| OFPGT_SELECT   \

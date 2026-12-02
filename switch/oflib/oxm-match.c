@@ -571,6 +571,11 @@ parse_oxm_entry(struct ofl_match *match, const struct oxm_field *f, const void *
             ofl_structs_match_put16(match, f->header, ntohs(*((uint16_t const*)value)));
             return 0;
         }
+	case OFI_OXM_OF_GOOSE_ALLDATA: {
+	    ofl_structs_match_put8(match, f->header,
+                           *((uint8_t const *) value));
+	    return 0;
+	}
         case OFI_OXM_EXP_STATE:
         case OFI_OXM_EXP_STATE_W:
         case OFI_OXM_EXP_GLOBAL_STATE:

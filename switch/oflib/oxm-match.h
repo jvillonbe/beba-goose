@@ -232,6 +232,8 @@
 #define OXM_OF_GOOSE_LENGTH OXM_HEADER      (0x8000, 42, 2)
 #define OXM_OF_GOOSE_RSVD1 OXM_HEADER      (0x8000, 43, 2)
 #define OXM_OF_GOOSE_RSVD2 OXM_HEADER      (0x8000, 44, 2)
+#define OXM_OF_GOOSE_ALLDATA OXM_HEADER(0x8000, 45, 1)
+
 
 #define EXP_ID_LEN 4
 #define OXM_EXP_GLOBAL_STATE OXM_HEADER     (0xFFFF, 0, 8)
@@ -310,7 +312,7 @@ enum oxm_field_index {
 #define DEFINE_FIELD(HEADER,DL_TYPES, NW_PROTO, MASKABLE) \
         OFI_OXM_##HEADER,
 #include "oxm-match.def"
-    NUM_OXM_FIELDS = 77
+    NUM_OXM_FIELDS = 78
 };
 
 struct oxm_field {
